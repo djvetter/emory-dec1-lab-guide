@@ -30,8 +30,8 @@
   button.copy { position:absolute; top:10px; right:10px; background:#fff; border:1px solid var(--line); border-radius:6px; padding:5px 12px; font-size:13px; cursor:pointer; }
   button.copy:hover { border-color:var(--accent); color:var(--accent); }
   .note { background:#fff8e1; border-left:4px solid #f0b400; padding:10px 14px; border-radius:6px; margin:12px 0; font-size:14px; }
-  details { margin-top:10px; }
-  summary { cursor:pointer; font-weight:600; color:var(--accent); }
+  .uc-label { font-weight:600; font-size:14px; margin:12px 0 2px; }
+  pre.uc-prompt { padding-right:110px; }
   a { color:var(--accent); }
 </style>
 </head>
@@ -66,9 +66,9 @@
     <div class="prompt-wrap">
       <pre class="prompt">I'm building a research assistant for the Vickers-Linus project.
 
-Source data: secure views in database EMORY_GBHI_DEMO, schema LINUS (read-only, protocol cohort).
+Source data: secure views in database &lt;SOURCE_DATABASE&gt;, schema &lt;SOURCE_SCHEMA&gt; (read-only, protocol cohort).
 There's no semantic model or data dictionary, so researchers need SQL skills to use them.
-Build everything in database DVETTER, schema LINUS_SANDBOX, using warehouse DEMO_WH.
+Build everything in database &lt;TARGET_DATABASE&gt;, schema &lt;TARGET_SCHEMA&gt;, using warehouse &lt;WAREHOUSE&gt;.
 
 Goal: a Cortex Agent in Snowflake CoWork that researchers use with no SQL. It should answer
 questions in plain language over a semantic view (which doubles as the data dictionary), give
@@ -86,40 +86,28 @@ Start by inspecting the data and recommending a plan.</pre>
 
     <h3>Try the use cases</h3>
     <p>When all four phases are done, open the agent in <strong>Snowflake CoWork</strong> (or <strong>AI &amp; ML &gt; Agents</strong>) and ask:</p>
-    <table>
-      <tr><th>Use case</th><th>Ask the agent</th></tr>
-      <tr><td>1. Correlation</td><td><em>How do the Linus DCR scores correlate with the traditional cognitive tests? Show me the SQL.</em><br><em>Write me an R script for this correlation analysis that I can run in RStudio.</em></td></tr>
-      <tr><td>2. Triage score</td><td><em>Which digital measures best separate participants with a MoCA below 26?</em><br><em>Write me an R script that builds a more precise triage score from the digital measures and compares it with the DCR score.</em></td></tr>
-    </table>
+    <div class="uc">
+      <div class="uc-item"><div class="uc-label">1. Correlation</div><div class="prompt-wrap"><pre class="prompt uc-prompt">How do the Linus DCR scores correlate with the traditional cognitive tests? Show me the SQL.</pre><button class="copy" type="button">Copy prompt</button></div></div>
+      <div class="uc-item"><div class="uc-label">1. Correlation</div><div class="prompt-wrap"><pre class="prompt uc-prompt">Write me an R script for this correlation analysis that I can run in RStudio.</pre><button class="copy" type="button">Copy prompt</button></div></div>
+      <div class="uc-item"><div class="uc-label">2. Triage score</div><div class="prompt-wrap"><pre class="prompt uc-prompt">Which digital measures best separate participants with a MoCA below 26?</pre><button class="copy" type="button">Copy prompt</button></div></div>
+      <div class="uc-item"><div class="uc-label">2. Triage score</div><div class="prompt-wrap"><pre class="prompt uc-prompt">Write me an R script that builds a more precise triage score from the digital measures and compares it with the DCR score.</pre><button class="copy" type="button">Copy prompt</button></div></div>
+    </div>
     <div class="note">The agent writes the R code. Researchers run it in their own RStudio connected to Snowflake. This is demo data, so the results show the workflow, not clinical findings.</div>
-
-    <details>
-      <summary>Facilitator answer key</summary>
-      <table>
-        <tr><th>Check</th><th>Expected</th></tr>
-        <tr><td>Source data</td><td>500 participants, 858 visits, 605 DCR rows</td></tr>
-        <tr><td>DCR tests linked to visits (closest visit within 30 days)</td><td>546 tests covering 393 participants</td></tr>
-        <tr><td>Baseline MoCA below 26, by sex</td><td>259 (141 Female / 118 Male); sex is coded 91 = F, 92 = M</td></tr>
-        <tr><td>DCTclock score vs MoCA / Trail Making B</td><td>r ≈ 0.85 / −0.85</td></tr>
-        <tr><td>Things CoCo should catch</td><td>DCR has no visit key; values are stored as text; RAVLT and ROCF recognition scores are empty; CDR global is out of range</td></tr>
-        <tr><td>R skill</td><td>A <code>SKILL.md</code> in a stage folder in <code>DVETTER.LINUS_SANDBOX</code>, attached to the agent</td></tr>
-      </table>
-    </details>
   </section>
 
   <!-- LAB 2 -->
   <section class="lab" id="lab-2">
     <h2>Lab 2: EHBS (Emory Healthy Brain Study)</h2>
-    <div class="note">Before you start: the build schema <code>DVETTER.EHBS_SANDBOX</code> must exist and be empty.</div>
+    <div class="note">Before you start: your target schema (<code>&lt;TARGET_DATABASE&gt;.&lt;TARGET_SCHEMA&gt;</code>) must exist and be empty.</div>
 
     <h3>The prompt</h3>
     <div class="prompt-wrap">
       <pre class="prompt">I'm building a research assistant for the EHBS (Emory Healthy Brain Study) project.
 
-Source data: secure views in database EMORY_GBHI_DEMO, schema EHBS (read-only, protocol cohort),
+Source data: secure views in database &lt;SOURCE_DATABASE&gt;, schema &lt;SOURCE_SCHEMA&gt; (read-only, protocol cohort),
 in OMOP format. There's no semantic model or data dictionary, so researchers need SQL and OMOP
-knowledge to use them. Build everything in database DVETTER, schema EHBS_SANDBOX, using
-warehouse DEMO_WH.
+knowledge to use them. Build everything in database &lt;TARGET_DATABASE&gt;, schema &lt;TARGET_SCHEMA&gt;, using
+warehouse &lt;WAREHOUSE&gt;.
 
 Goal: a Cortex Agent in Snowflake CoWork that researchers use with no SQL and limited OMOP
 knowledge. They ask questions in natural language and get answers in plain language, over a
@@ -137,37 +125,24 @@ Start by inspecting the data and recommending a plan.</pre>
 
     <h3>Try the use cases</h3>
     <p>When all three phases are done, open the agent in <strong>Snowflake CoWork</strong> (or <strong>AI &amp; ML &gt; Agents</strong>) and ask:</p>
-    <table>
-      <tr><th>Use case</th><th>Ask the agent</th></tr>
-      <tr><td>1. Population summary</td><td><em>Give me a demographic breakdown of participants by gender and race.</em></td></tr>
-      <tr><td>2. Longitudinal</td><td><em>How do MoCA scores change over time? Show me the average by year since each participant's first test.</em></td></tr>
-    </table>
-
-    <details>
-      <summary>Facilitator answer key</summary>
-      <table>
-        <tr><th>Check</th><th>Expected</th></tr>
-        <tr><td>Source data</td><td>500 persons, 1,783 visits, 25,328 measurements, 650 conditions</td></tr>
-        <tr><td>Gender breakdown</td><td>313 Female / 187 Male</td></tr>
-        <tr><td>Neuropsych measures</td><td>15 distinct tests, all stored as rows in <code>MEASUREMENT</code> under <code>EHBS_LOCAL</code> concepts</td></tr>
-        <tr><td>Longitudinal depth</td><td>About 3.4 MoCA time points per participant on average</td></tr>
-        <tr><td>Things CoCo should catch</td><td>Test names live in <code>CONCEPT</code>, so <code>MEASUREMENT</code> needs a join on <code>measurement_concept_id</code>; the data is long (one row per test per date) and needs pivoting for analysis</td></tr>
-      </table>
-    </details>
+    <div class="uc">
+      <div class="uc-item"><div class="uc-label">1. Population summary</div><div class="prompt-wrap"><pre class="prompt uc-prompt">Give me a demographic breakdown of participants by gender and race.</pre><button class="copy" type="button">Copy prompt</button></div></div>
+      <div class="uc-item"><div class="uc-label">2. Longitudinal</div><div class="prompt-wrap"><pre class="prompt uc-prompt">How do MoCA scores change over time? Show me the average by year since each participant's first test.</pre><button class="copy" type="button">Copy prompt</button></div></div>
+    </div>
   </section>
 
   <!-- LAB 3 -->
   <section class="lab" id="lab-3">
     <h2>Lab 3: EHAS – HHQ</h2>
-    <div class="note">Before you start: the build schema <code>DVETTER.HHQ_SANDBOX</code> must exist and be empty.</div>
+    <div class="note">Before you start: your target schema (<code>&lt;TARGET_DATABASE&gt;.&lt;TARGET_SCHEMA&gt;</code>) must exist and be empty.</div>
 
     <h3>The prompt</h3>
     <div class="prompt-wrap">
       <pre class="prompt">I'm building a research assistant for the EHAS HHQ (Health History Questionnaire) project.
 
-Source data: tables in database EMORY_GBHI_DEMO, schema HHQ (read-only, processed layer).
+Source data: tables in database &lt;SOURCE_DATABASE&gt;, schema &lt;SOURCE_SCHEMA&gt; (read-only, processed layer).
 There's no semantic model or data dictionary, so researchers need SQL or Python skills to use the
-data. Build everything in database DVETTER, schema HHQ_SANDBOX, using warehouse DEMO_WH.
+data. Build everything in database &lt;TARGET_DATABASE&gt;, schema &lt;TARGET_SCHEMA&gt;, using warehouse &lt;WAREHOUSE&gt;.
 
 Goal: a Cortex Agent in Snowflake CoWork that any Emory researcher can use with no SQL. They ask
 questions in natural language and get answers in plain language, over a semantic view that
@@ -188,25 +163,12 @@ Start by inspecting the data and recommending a plan.</pre>
 
     <h3>Try the use cases</h3>
     <p>When all four phases are done, open the agent in <strong>Snowflake CoWork</strong> (or <strong>AI &amp; ML &gt; Agents</strong>) and ask:</p>
-    <table>
-      <tr><th>Use case</th><th>Ask the agent</th></tr>
-      <tr><td>1. Feasibility</td><td><em>How many people with a history of diabetes are there, by gender?</em></td></tr>
-      <tr><td>2. Cohort</td><td><em>Find participants aged 65 or older with a history of diabetes who are not on diabetes medication.</em></td></tr>
-      <tr><td>3. De-identified dataset</td><td><em>Create a de-identified dataset of that cohort as a CSV.</em> Then ask again for a table.</td></tr>
-    </table>
-
-    <details>
-      <summary>Facilitator answer key</summary>
-      <table>
-        <tr><th>Check</th><th>Expected</th></tr>
-        <tr><td>Source data</td><td>510 survey responses for 450 people; 450 Salesforce contacts, all linked through <code>EXTERNALDATAREFERENCE</code></td></tr>
-        <tr><td>Rows CoCo should handle</td><td>5 "Survey Preview" test rows to exclude; 60 repeat responses, so count distinct people</td></tr>
-        <tr><td>History of diabetes, by gender</td><td>43 Female / 19 Male (distinct people, excluding previews)</td></tr>
-        <tr><td>Cohort example</td><td>37 people aged 65+ with diabetes, of whom 13 report no diabetes medication. Age has to come from the Salesforce birth date, so CoCo should calculate age in a view and not expose the birth date. Counts change slightly as people age.</td></tr>
-        <tr><td>Identifiers CoCo should keep out</td><td><code>SALESFORCE_CONTACT</code> (name, birth date, email, phone, address), plus IP address, latitude/longitude and Salesforce IDs in <code>HHQ_RESPONSES</code></td></tr>
-        <tr><td>De-identified export</td><td>A table or a CSV with a download link; no identifiers; refuses very small cohorts</td></tr>
-      </table>
-    </details>
+    <div class="uc">
+      <div class="uc-item"><div class="uc-label">1. Feasibility</div><div class="prompt-wrap"><pre class="prompt uc-prompt">How many people with a history of diabetes are there, by gender?</pre><button class="copy" type="button">Copy prompt</button></div></div>
+      <div class="uc-item"><div class="uc-label">2. Cohort</div><div class="prompt-wrap"><pre class="prompt uc-prompt">Find participants aged 65 or older with a history of diabetes who are not on diabetes medication.</pre><button class="copy" type="button">Copy prompt</button></div></div>
+      <div class="uc-item"><div class="uc-label">3. De-identified dataset (CSV)</div><div class="prompt-wrap"><pre class="prompt uc-prompt">Create a de-identified dataset of that cohort as a CSV.</pre><button class="copy" type="button">Copy prompt</button></div></div>
+      <div class="uc-item"><div class="uc-label">3. De-identified dataset (table)</div><div class="prompt-wrap"><pre class="prompt uc-prompt">Create a de-identified dataset of that cohort as a table.</pre><button class="copy" type="button">Copy prompt</button></div></div>
+    </div>
   </section>
 </main>
 
