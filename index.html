@@ -5,55 +5,112 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hands-On Lab: Research Assistants with Cortex Code</title>
 <style>
-  :root { --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --accent:#1f6feb; --bg:#f7f8fa; --code:#0f1420; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
-  header { background:#fff; border-bottom:1px solid var(--line); padding:28px 24px; }
-  header h1 { margin:0 0 6px; font-size:26px; }
-  header p { margin:0; color:var(--muted); max-width:760px; }
-  main { max-width:960px; margin:0 auto; padding:24px; }
-  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:28px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; cursor:pointer; text-decoration:none; color:inherit; display:block; }
-  .card:hover, .card.active { border-color:var(--accent); box-shadow:0 0 0 2px rgba(31,111,235,.12); }
-  .card h3 { margin:0 0 6px; font-size:17px; }
-  .card p { margin:0; color:var(--muted); font-size:14px; }
-  section.lab { display:none; background:#fff; border:1px solid var(--line); border-radius:10px; padding:24px; }
+  :root {
+    --sf-blue:#29B5E8; --sf-mid:#11567F; --sf-navy:#102E46; --sf-star:#75CDD7; --sf-orange:#FF9F36;
+    --emory:#012169; --ink:#1B2A3A; --muted:#5A6B7D; --line:#DCE6EE; --bg:#F4F8FB; --code:#F0F6FA;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  .topbar { background:#fff; border-bottom:1px solid var(--line); }
+  .topbar-inner { max-width:1040px; margin:0 auto; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .logos { display:flex; align-items:center; gap:18px; }
+  .logos img.sf { height:30px; }
+  .logos img.emory { height:34px; }
+  .logos .divider { width:1px; height:30px; background:var(--line); }
+  .event { font-size:13px; color:var(--muted); font-weight:500; }
+  .hero { background:linear-gradient(120deg, #E8F7FD 0%, #F4FBFE 55%, #FFFFFF 100%); border-bottom:1px solid var(--line); }
+  .hero-inner { max-width:1040px; margin:0 auto; padding:40px 24px 36px; }
+  .eyebrow { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--sf-mid); background:#fff; border:1px solid #BFE6F6; border-radius:999px; padding:4px 12px; margin-bottom:14px; }
+  .hero h1 { margin:0 0 10px; font-size:34px; line-height:1.2; color:var(--sf-navy); letter-spacing:-.01em; }
+  .hero h1 span { color:var(--sf-blue); }
+  .hero p { margin:0; color:var(--muted); max-width:760px; font-size:16px; }
+  .steps { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+  .step { display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:14px; color:var(--ink); }
+  .step b { display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; background:var(--sf-blue); color:#fff; font-size:12px; }
+  main { max-width:1040px; margin:0 auto; padding:28px 24px 60px; }
+  .section-title { font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin:0 0 12px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px; margin-bottom:28px; }
+  .card { position:relative; background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px 20px 18px; text-decoration:none; color:inherit; display:block; transition:transform .15s, box-shadow .15s, border-color .15s; overflow:hidden; }
+  .card::before { content:""; position:absolute; inset:0 0 auto 0; height:4px; background:var(--sf-blue); }
+  .card:nth-child(2)::before { background:var(--sf-mid); }
+  .card:nth-child(3)::before { background:var(--sf-star); }
+  .card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(17,86,127,.10); border-color:#BFE6F6; }
+  .card.active { border-color:var(--sf-blue); box-shadow:0 0 0 3px rgba(41,181,232,.18); }
+  .card .num { font-size:12px; font-weight:700; color:var(--sf-blue); letter-spacing:.06em; text-transform:uppercase; }
+  .card h3 { margin:4px 0 8px; font-size:19px; color:var(--sf-navy); }
+  .card p { margin:0 0 10px; color:var(--muted); font-size:14px; }
+  .card .tags { display:flex; flex-wrap:wrap; gap:6px; }
+  .card .tag { font-size:12px; background:#EAF6FC; color:var(--sf-mid); border-radius:6px; padding:2px 8px; }
+  .card .go { margin-top:12px; font-size:13px; font-weight:600; color:var(--sf-blue); }
+  section.lab { display:none; background:#fff; border:1px solid var(--line); border-radius:12px; padding:28px; box-shadow:0 2px 10px rgba(16,46,70,.04); }
   section.lab.active { display:block; }
-  h2 { margin:0 0 4px; font-size:22px; }
-  h3 { font-size:17px; margin:22px 0 8px; }
-  table { border-collapse:collapse; width:100%; margin:8px 0 14px; font-size:14px; }
-  th, td { text-align:left; border:1px solid var(--line); padding:8px 10px; vertical-align:top; }
-  th { background:#f2f4f8; }
-  code { font-family: ui-monospace, Menlo, monospace; font-size:13px; background:#eef1f6; padding:1px 4px; border-radius:4px; }
-  .prompt-wrap { position:relative; margin:8px 0 16px; }
-  pre.prompt { background:var(--code); color:#e6edf7; padding:16px; border-radius:8px; white-space:pre-wrap; font-size:13.5px; margin:0; }
-  button.copy { position:absolute; top:10px; right:10px; background:#fff; border:1px solid var(--line); border-radius:6px; padding:5px 12px; font-size:13px; cursor:pointer; }
-  button.copy:hover { border-color:var(--accent); color:var(--accent); }
-  .note { background:#fff8e1; border-left:4px solid #f0b400; padding:10px 14px; border-radius:6px; margin:12px 0; font-size:14px; }
-  .uc-label { font-weight:600; font-size:14px; margin:12px 0 2px; }
-  pre.uc-prompt { padding-right:110px; }
-  a { color:var(--accent); }
+  section.lab h2 { margin:0 0 4px; font-size:24px; color:var(--sf-navy); }
+  section.lab > p { color:var(--muted); margin:0 0 6px; }
+  section.lab h3 { font-size:15px; text-transform:uppercase; letter-spacing:.06em; color:var(--sf-mid); margin:26px 0 10px; }
+  code { font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:13px; background:#EAF6FC; color:var(--sf-mid); padding:1px 5px; border-radius:4px; }
+  .prompt-wrap { position:relative; margin:8px 0 14px; }
+  pre.prompt { background:var(--code); color:var(--sf-navy); border:1px solid #D3E8F2; border-left:4px solid var(--sf-blue); padding:16px 18px; padding-right:120px; border-radius:8px; white-space:pre-wrap; font-family:ui-monospace, "SF Mono", Menlo, monospace; font-size:13.5px; margin:0; }
+  pre.uc-prompt { border-left-color:var(--sf-star); font-family:inherit; font-size:14.5px; font-style:italic; padding-top:12px; padding-bottom:12px; }
+  button.copy { position:absolute; top:10px; right:10px; background:var(--sf-blue); color:#fff; border:0; border-radius:6px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer; transition:background .15s; }
+  button.copy:hover { background:var(--sf-mid); }
+  button.copy.done { background:#2E9E6B; }
+  .uc-label { font-weight:600; font-size:13px; color:var(--muted); margin:14px 0 4px; }
+  .note { background:#FFF6EC; border:1px solid #FFD9AE; border-left:4px solid var(--sf-orange); padding:10px 14px; border-radius:8px; margin:14px 0; font-size:14px; }
+  .note.info { background:#EEF8FD; border-color:#BFE6F6; border-left-color:var(--sf-blue); }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:0 24px 40px; }
+  a { color:var(--sf-mid); }
+  @media (max-width:640px) { .hero h1 { font-size:26px; } .event { display:none; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>Hands-On Lab: Research Assistants with Cortex Code (CoCo)</h1>
-  <p>Pick a lab, paste its prompt into CoCo, and build alongside it. CoCo inspects the data, recommends a plan, and builds one phase at a time. It checks with you along the way: answer its questions and approve each phase. Use one CoCo session per lab.</p>
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logos">
+      <img class="sf" src="assets/snowflake-logo.png" alt="Snowflake">
+      <span class="divider"></span>
+      <img class="emory" src="assets/emory-logo.svg" alt="Emory University">
+    </div>
+    <div class="event">Hands-on lab</div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow">Cortex Code (CoCo) hands-on lab</div>
+    <h1>Build research assistants with <span>Cortex Code</span></h1>
+    <p>Pick a lab, paste its prompt into CoCo, and build alongside it. CoCo inspects the data, recommends a plan, and builds one phase at a time. It checks with you along the way: answer its questions and approve each phase. Use one CoCo session per lab.</p>
+    <div class="steps">
+      <div class="step"><b>1</b>Pick a lab</div>
+      <div class="step"><b>2</b>Copy the prompt and fill in your placeholders</div>
+      <div class="step"><b>3</b>Build with CoCo, one phase at a time</div>
+      <div class="step"><b>4</b>Try the use cases in CoWork</div>
+    </div>
+  </div>
 </header>
 
 <main>
+  <p class="section-title">Choose a lab</p>
   <nav class="cards">
     <a class="card" href="#lab-1" data-lab="lab-1">
-      <h3>1. Vickers – Linus</h3>
-      <p>REDCap cognitive tests plus Linus digital clock. You build: views, a semantic view, an R agent skill, and a CoWork agent.</p>
+      <div class="num">Lab 1</div>
+      <h3>Vickers – Linus</h3>
+      <p>REDCap cognitive tests plus Linus digital clock.</p>
+      <div class="tags"><span class="tag">Views</span><span class="tag">Semantic view</span><span class="tag">R agent skill</span><span class="tag">CoWork agent</span></div>
+      <div class="go">Open lab →</div>
     </a>
     <a class="card" href="#lab-2" data-lab="lab-2">
-      <h3>2. EHBS</h3>
-      <p>OMOP data from the Emory Healthy Brain Study. You build: views, a semantic view, and a CoWork agent.</p>
+      <div class="num">Lab 2</div>
+      <h3>EHBS</h3>
+      <p>OMOP data from the Emory Healthy Brain Study.</p>
+      <div class="tags"><span class="tag">Views</span><span class="tag">Semantic view</span><span class="tag">CoWork agent</span></div>
+      <div class="go">Open lab →</div>
     </a>
     <a class="card" href="#lab-3" data-lab="lab-3">
-      <h3>3. EHAS – HHQ</h3>
-      <p>Health History Questionnaire survey. You build: views, a semantic view, a de-identified export, and a CoWork agent.</p>
+      <div class="num">Lab 3</div>
+      <h3>EHAS – HHQ</h3>
+      <p>Health History Questionnaire survey.</p>
+      <div class="tags"><span class="tag">Views</span><span class="tag">Semantic view</span><span class="tag">De-identified export</span><span class="tag">CoWork agent</span></div>
+      <div class="go">Open lab →</div>
     </a>
   </nav>
 
@@ -61,8 +118,10 @@
   <section class="lab" id="lab-1">
     <h2>Lab 1: Vickers – Linus</h2>
     <p>Data: REDCap cognitive tests plus Linus digital clock.</p>
+    <div class="note">Before you start: your target schema (<code>&lt;TARGET_DATABASE&gt;.&lt;TARGET_SCHEMA&gt;</code>) must exist and be empty.</div>
 
     <h3>The prompt</h3>
+    <div class="note info">Replace <code>&lt;SOURCE_DATABASE&gt;</code>, <code>&lt;SOURCE_SCHEMA&gt;</code>, <code>&lt;TARGET_DATABASE&gt;</code>, <code>&lt;TARGET_SCHEMA&gt;</code> and <code>&lt;WAREHOUSE&gt;</code> with your own values after you paste.</div>
     <div class="prompt-wrap">
       <pre class="prompt">I'm building a research assistant for the Vickers-Linus project.
 
@@ -101,6 +160,7 @@ Start by inspecting the data and recommending a plan.</pre>
     <div class="note">Before you start: your target schema (<code>&lt;TARGET_DATABASE&gt;.&lt;TARGET_SCHEMA&gt;</code>) must exist and be empty.</div>
 
     <h3>The prompt</h3>
+    <div class="note info">Replace <code>&lt;SOURCE_DATABASE&gt;</code>, <code>&lt;SOURCE_SCHEMA&gt;</code>, <code>&lt;TARGET_DATABASE&gt;</code>, <code>&lt;TARGET_SCHEMA&gt;</code> and <code>&lt;WAREHOUSE&gt;</code> with your own values after you paste.</div>
     <div class="prompt-wrap">
       <pre class="prompt">I'm building a research assistant for the EHBS (Emory Healthy Brain Study) project.
 
@@ -137,6 +197,7 @@ Start by inspecting the data and recommending a plan.</pre>
     <div class="note">Before you start: your target schema (<code>&lt;TARGET_DATABASE&gt;.&lt;TARGET_SCHEMA&gt;</code>) must exist and be empty.</div>
 
     <h3>The prompt</h3>
+    <div class="note info">Replace <code>&lt;SOURCE_DATABASE&gt;</code>, <code>&lt;SOURCE_SCHEMA&gt;</code>, <code>&lt;TARGET_DATABASE&gt;</code>, <code>&lt;TARGET_SCHEMA&gt;</code> and <code>&lt;WAREHOUSE&gt;</code> with your own values after you paste.</div>
     <div class="prompt-wrap">
       <pre class="prompt">I'm building a research assistant for the EHAS HHQ (Health History Questionnaire) project.
 
@@ -171,6 +232,7 @@ Start by inspecting the data and recommending a plan.</pre>
     </div>
   </section>
 </main>
+<footer>Demo data only. Results show the workflow, not clinical findings.</footer>
 
 <script>
   const labs = ["lab-1", "lab-2", "lab-3"];
@@ -192,11 +254,11 @@ Start by inspecting the data and recommending a plan.</pre>
       const text = btn.parentElement.querySelector("pre.prompt").textContent;
       try {
         await navigator.clipboard.writeText(text);
-        btn.textContent = "Copied";
+        btn.textContent = "Copied"; btn.classList.add("done");
       } catch (e) {
         btn.textContent = "Copy failed";
       }
-      setTimeout(() => (btn.textContent = "Copy prompt"), 1500);
+      setTimeout(() => { btn.textContent = "Copy prompt"; btn.classList.remove("done"); }, 1500);
     });
   });
 </script>
