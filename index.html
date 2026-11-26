@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hands-On Lab: Research Assistants with Cortex Code</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#dfe3ea; --accent:#1f6feb; --bg:#f7f8fa; --code:#0f1420; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); line-height:1.55; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:28px 24px; }
+  header h1 { margin:0 0 6px; font-size:26px; }
+  header p { margin:0; color:var(--muted); max-width:760px; }
+  main { max-width:960px; margin:0 auto; padding:24px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-bottom:28px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; cursor:pointer; text-decoration:none; color:inherit; display:block; }
+  .card:hover, .card.active { border-color:var(--accent); box-shadow:0 0 0 2px rgba(31,111,235,.12); }
+  .card h3 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--muted); font-size:14px; }
+  section.lab { display:none; background:#fff; border:1px solid var(--line); border-radius:10px; padding:24px; }
+  section.lab.active { display:block; }
+  h2 { margin:0 0 4px; font-size:22px; }
+  h3 { font-size:17px; margin:22px 0 8px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0 14px; font-size:14px; }
+  th, td { text-align:left; border:1px solid var(--line); padding:8px 10px; vertical-align:top; }
+  th { background:#f2f4f8; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size:13px; background:#eef1f6; padding:1px 4px; border-radius:4px; }
+  .prompt-wrap { position:relative; margin:8px 0 16px; }
+  pre.prompt { background:var(--code); color:#e6edf7; padding:16px; border-radius:8px; white-space:pre-wrap; font-size:13.5px; margin:0; }
+  button.copy { position:absolute; top:10px; right:10px; background:#fff; border:1px solid var(--line); border-radius:6px; padding:5px 12px; font-size:13px; cursor:pointer; }
+  button.copy:hover { border-color:var(--accent); color:var(--accent); }
+  .note { background:#fff8e1; border-left:4px solid #f0b400; padding:10px 14px; border-radius:6px; margin:12px 0; font-size:14px; }
+  details { margin-top:10px; }
+  summary { cursor:pointer; font-weight:600; color:var(--accent); }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hands-On Lab: Research Assistants with Cortex Code (CoCo)</h1>
+  <p>Pick a lab, paste its prompt into CoCo, and build alongside it. CoCo inspects the data, recommends a plan, and builds one phase at a time. It checks with you along the way: answer its questions and approve each phase. Use one CoCo session per lab.</p>
+</header>
+
+<main>
+  <nav class="cards">
+    <a class="card" href="#lab-1" data-lab="lab-1">
+      <h3>1. Vickers – Linus</h3>
+      <p>REDCap cognitive tests plus Linus digital clock. You build: views, a semantic view, an R agent skill, and a CoWork agent.</p>
+    </a>
+    <a class="card" href="#lab-2" data-lab="lab-2">
+      <h3>2. EHBS</h3>
+      <p>OMOP data from the Emory Healthy Brain Study. You build: views, a semantic view, and a CoWork agent.</p>
+    </a>
+    <a class="card" href="#lab-3" data-lab="lab-3">
+      <h3>3. EHAS – HHQ</h3>
+      <p>Health History Questionnaire survey. You build: views, a semantic view, a de-identified export, and a CoWork agent.</p>
+    </a>
+  </nav>
+
+  <!-- LAB 1 -->
+  <section class="lab" id="lab-1">
+    <h2>Lab 1: Vickers – Linus</h2>
+    <p>Data: REDCap cognitive tests plus Linus digital clock.</p>
+
+    <h3>The prompt</h3>
+    <div class="prompt-wrap">
+      <pre class="prompt">I'm building a research assistant for the Vickers-Linus project.
+
+Source data: secure views in database EMORY_GBHI_DEMO, schema LINUS (read-only, protocol cohort).
+There's no semantic model or data dictionary, so researchers need SQL skills to use them.
+Build everything in database DVETTER, schema LINUS_SANDBOX, using warehouse DEMO_WH.
+
+Goal: a Cortex Agent in Snowflake CoWork that researchers use with no SQL. It should answer
+questions in plain language over a semantic view (which doubles as the data dictionary), give
+researchers the SQL, and use an agent skill to write R code they can run in RStudio, for:
+1. Correlation between digital (Linus DCR) and traditional (REDCap) cognitive tests
+2. A more precise cognitive score from the digital measures, for primary-care triage
+
+Use the existing views where they're enough; only create new ones where needed, and tell me why.
+Let's build together, one phase at a time: views, semantic view, R agent skill, then the agent
+with the skill attached. For the semantic view and the agent, use @(serverSkill:agent-studio).
+
+Start by inspecting the data and recommending a plan.</pre>
+      <button class="copy" type="button">Copy prompt</button>
+    </div>
+
+    <h3>Try the use cases</h3>
+    <p>When all four phases are done, open the agent in <strong>Snowflake CoWork</strong> (or <strong>AI &amp; ML &gt; Agents</strong>) and ask:</p>
+    <table>
+      <tr><th>Use case</th><th>Ask the agent</th></tr>
+      <tr><td>1. Correlation</td><td><em>How do the Linus DCR scores correlate with the traditional cognitive tests? Show me the SQL.</em><br><em>Write me an R script for this correlation analysis that I can run in RStudio.</em></td></tr>
+      <tr><td>2. Triage score</td><td><em>Which digital measures best separate participants with a MoCA below 26?</em><br><em>Write me an R script that builds a more precise triage score from the digital measures and compares it with the DCR score.</em></td></tr>
+    </table>
+    <div class="note">The agent writes the R code. Researchers run it in their own RStudio connected to Snowflake. This is demo data, so the results show the workflow, not clinical findings.</div>
+
+    <details>
+      <summary>Facilitator answer key</summary>
+      <table>
+        <tr><th>Check</th><th>Expected</th></tr>
+        <tr><td>Source data</td><td>500 participants, 858 visits, 605 DCR rows</td></tr>
+        <tr><td>DCR tests linked to visits (closest visit within 30 days)</td><td>546 tests covering 393 participants</td></tr>
+        <tr><td>Baseline MoCA below 26, by sex</td><td>259 (141 Female / 118 Male); sex is coded 91 = F, 92 = M</td></tr>
+        <tr><td>DCTclock score vs MoCA / Trail Making B</td><td>r ≈ 0.85 / −0.85</td></tr>
+        <tr><td>Things CoCo should catch</td><td>DCR has no visit key; values are stored as text; RAVLT and ROCF recognition scores are empty; CDR global is out of range</td></tr>
+        <tr><td>R skill</td><td>A <code>SKILL.md</code> in a stage folder in <code>DVETTER.LINUS_SANDBOX</code>, attached to the agent</td></tr>
+      </table>
+    </details>
+  </section>
+
+  <!-- LAB 2 -->
+  <section class="lab" id="lab-2">
+    <h2>Lab 2: EHBS (Emory Healthy Brain Study)</h2>
+    <div class="note">Before you start: the build schema <code>DVETTER.EHBS_SANDBOX</code> must exist and be empty.</div>
+
+    <h3>The prompt</h3>
+    <div class="prompt-wrap">
+      <pre class="prompt">I'm building a research assistant for the EHBS (Emory Healthy Brain Study) project.
+
+Source data: secure views in database EMORY_GBHI_DEMO, schema EHBS (read-only, protocol cohort),
+in OMOP format. There's no semantic model or data dictionary, so researchers need SQL and OMOP
+knowledge to use them. Build everything in database DVETTER, schema EHBS_SANDBOX, using
+warehouse DEMO_WH.
+
+Goal: a Cortex Agent in Snowflake CoWork that researchers use with no SQL and limited OMOP
+knowledge. They ask questions in natural language and get answers in plain language, over a
+semantic view that doubles as the data dictionary, for:
+1. Population summaries from the OMOP data, such as demographic breakdowns of participants
+2. Longitudinal analysis, such as how neuropsych test scores change over time
+
+Use the existing views where they're enough; only create new ones where needed, and tell me why.
+Let's build together, one phase at a time: views, semantic view, then the agent. For the semantic
+view and the agent, use @(serverSkill:agent-studio).
+
+Start by inspecting the data and recommending a plan.</pre>
+      <button class="copy" type="button">Copy prompt</button>
+    </div>
+
+    <h3>Try the use cases</h3>
+    <p>When all three phases are done, open the agent in <strong>Snowflake CoWork</strong> (or <strong>AI &amp; ML &gt; Agents</strong>) and ask:</p>
+    <table>
+      <tr><th>Use case</th><th>Ask the agent</th></tr>
+      <tr><td>1. Population summary</td><td><em>Give me a demographic breakdown of participants by gender and race.</em></td></tr>
+      <tr><td>2. Longitudinal</td><td><em>How do MoCA scores change over time? Show me the average by year since each participant's first test.</em></td></tr>
+    </table>
+
+    <details>
+      <summary>Facilitator answer key</summary>
+      <table>
+        <tr><th>Check</th><th>Expected</th></tr>
+        <tr><td>Source data</td><td>500 persons, 1,783 visits, 25,328 measurements, 650 conditions</td></tr>
+        <tr><td>Gender breakdown</td><td>313 Female / 187 Male</td></tr>
+        <tr><td>Neuropsych measures</td><td>15 distinct tests, all stored as rows in <code>MEASUREMENT</code> under <code>EHBS_LOCAL</code> concepts</td></tr>
+        <tr><td>Longitudinal depth</td><td>About 3.4 MoCA time points per participant on average</td></tr>
+        <tr><td>Things CoCo should catch</td><td>Test names live in <code>CONCEPT</code>, so <code>MEASUREMENT</code> needs a join on <code>measurement_concept_id</code>; the data is long (one row per test per date) and needs pivoting for analysis</td></tr>
+      </table>
+    </details>
+  </section>
+
+  <!-- LAB 3 -->
+  <section class="lab" id="lab-3">
+    <h2>Lab 3: EHAS – HHQ</h2>
+    <div class="note">Before you start: the build schema <code>DVETTER.HHQ_SANDBOX</code> must exist and be empty.</div>
+
+    <h3>The prompt</h3>
+    <div class="prompt-wrap">
+      <pre class="prompt">I'm building a research assistant for the EHAS HHQ (Health History Questionnaire) project.
+
+Source data: tables in database EMORY_GBHI_DEMO, schema HHQ (read-only, processed layer).
+There's no semantic model or data dictionary, so researchers need SQL or Python skills to use the
+data. Build everything in database DVETTER, schema HHQ_SANDBOX, using warehouse DEMO_WH.
+
+Goal: a Cortex Agent in Snowflake CoWork that any Emory researcher can use with no SQL. They ask
+questions in natural language and get answers in plain language, over a semantic view that
+doubles as the data dictionary, for:
+1. Study feasibility: aggregate participant counts by demographics, clinical or other criteria
+   (for example, by gender for people with a history of diabetes)
+2. Cohort identification for recruitment, based on inclusion / exclusion criteria
+3. A de-identified dataset for research analysis, which the user can get as a table or a CSV file
+
+Use the existing tables where they're enough; only create new views where needed, and tell me why.
+Let's build together, one phase at a time: views, semantic view, de-identified export (recommend
+whether it should be an agent skill or a tool), then the agent. For the semantic view and the
+agent, use @(serverSkill:agent-studio).
+
+Start by inspecting the data and recommending a plan.</pre>
+      <button class="copy" type="button">Copy prompt</button>
+    </div>
+
+    <h3>Try the use cases</h3>
+    <p>When all four phases are done, open the agent in <strong>Snowflake CoWork</strong> (or <strong>AI &amp; ML &gt; Agents</strong>) and ask:</p>
+    <table>
+      <tr><th>Use case</th><th>Ask the agent</th></tr>
+      <tr><td>1. Feasibility</td><td><em>How many people with a history of diabetes are there, by gender?</em></td></tr>
+      <tr><td>2. Cohort</td><td><em>Find participants aged 65 or older with a history of diabetes who are not on diabetes medication.</em></td></tr>
+      <tr><td>3. De-identified dataset</td><td><em>Create a de-identified dataset of that cohort as a CSV.</em> Then ask again for a table.</td></tr>
+    </table>
+
+    <details>
+      <summary>Facilitator answer key</summary>
+      <table>
+        <tr><th>Check</th><th>Expected</th></tr>
+        <tr><td>Source data</td><td>510 survey responses for 450 people; 450 Salesforce contacts, all linked through <code>EXTERNALDATAREFERENCE</code></td></tr>
+        <tr><td>Rows CoCo should handle</td><td>5 "Survey Preview" test rows to exclude; 60 repeat responses, so count distinct people</td></tr>
+        <tr><td>History of diabetes, by gender</td><td>43 Female / 19 Male (distinct people, excluding previews)</td></tr>
+        <tr><td>Cohort example</td><td>37 people aged 65+ with diabetes, of whom 13 report no diabetes medication. Age has to come from the Salesforce birth date, so CoCo should calculate age in a view and not expose the birth date. Counts change slightly as people age.</td></tr>
+        <tr><td>Identifiers CoCo should keep out</td><td><code>SALESFORCE_CONTACT</code> (name, birth date, email, phone, address), plus IP address, latitude/longitude and Salesforce IDs in <code>HHQ_RESPONSES</code></td></tr>
+        <tr><td>De-identified export</td><td>A table or a CSV with a download link; no identifiers; refuses very small cohorts</td></tr>
+      </table>
+    </details>
+  </section>
+</main>
+
+<script>
+  const labs = ["lab-1", "lab-2", "lab-3"];
+
+  function showLab(id) {
+    if (!labs.includes(id)) id = null;
+    document.querySelectorAll("section.lab").forEach(s => s.classList.toggle("active", s.id === id));
+    document.querySelectorAll("a.card").forEach(c => c.classList.toggle("active", c.dataset.lab === id));
+    if (id) document.getElementById(id).scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function currentLab() { return location.hash.replace("#", ""); }
+
+  window.addEventListener("hashchange", () => showLab(currentLab()));
+  showLab(currentLab());
+
+  document.querySelectorAll("button.copy").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const text = btn.parentElement.querySelector("pre.prompt").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = "Copied";
+      } catch (e) {
+        btn.textContent = "Copy failed";
+      }
+      setTimeout(() => (btn.textContent = "Copy prompt"), 1500);
+    });
+  });
+</script>
+</body>
+</html>
